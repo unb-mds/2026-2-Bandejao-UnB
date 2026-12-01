@@ -1321,7 +1321,7 @@ Cada entrada deve informar a tarefa/PR, a ferramenta utilizada, o apoio recebido
 
 ## #313 — `npm audit` do frontend com o `cross-spawn` corrigido
 
-- Issue: [#313](https://github.com/unb-mds/2026-2-Bandejao-UnB/issues/313), achada no CI do [#312](https://github.com/unb-mds/2026-2-Bandejao-UnB/pull/312). PR: a preencher.
+- Issue: [#313](https://github.com/unb-mds/2026-2-Bandejao-UnB/issues/313), achada no CI do [#312](https://github.com/unb-mds/2026-2-Bandejao-UnB/pull/312). PR: [#314](https://github.com/unb-mds/2026-2-Bandejao-UnB/pull/314).
 - Ferramenta: Claude (Anthropic), em 01/12/2026. A mudança foi gerada pela IA (`npm audit fix`); os commits foram aplicados pelo autor do PR.
 - Diagnóstico: o `seguranca (front)` falhava no `npm audit --audit-level=high` por um alerta crítico publicado depois de 25/11 (GHSA-ghv9-86vm-4v8m) no `cross-spawn` 7.0.6, dependência de desenvolvimento do `eslint`, do `execa` e do `npm-run-all2`.
 - Mudança: só o `frontend/package-lock.json`, pelo `npm audit fix` sem `--force` (npm 11.19.0, Node 24.21.0). O `cross-spawn` foi para 7.1.2 e o `qs` para 6.17.1. Para isso, o `typed-rest-client`, do `@stryker-mutator/core`, voltou de 2.3.1 para 2.3.0, que aceita o `qs` corrigido. O npm também tirou o `"dev": true` de 35 binários opcionais de plataforma (`@rolldown/binding-*`, `lightningcss-*`, `fsevents` e outros), sem efeito prático: nenhum workflow instala com `--omit=dev`. O `package.json` não mudou.
