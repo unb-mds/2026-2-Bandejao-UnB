@@ -1319,6 +1319,17 @@ Cada entrada deve informar a tarefa/PR, a ferramenta utilizada, o apoio recebido
 - Revisão humana do recheck: [recheck de AlvaroBento12](COLE_AQUI_O_LINK_DO_RECHECK)
 - Situação: ajustes do recheck aplicados; aguardando nova revisão.
 
+## #311 — Dieta "OVOLACTO-VEGETARIANO" no leitor do PDF
+
+- Issue: [#311](https://github.com/unb-mds/2026-2-Bandejao-UnB/issues/311). PR: a preencher.
+- Ferramenta: Claude (Anthropic), em 01/12/2026. O código foi gerado pela IA; os commits foram aplicados pelo autor do PR.
+- Diagnóstico: o site mostrava "não publicado" nos cinco campi na semana de 30/11. Com o autor rodando os comandos na VM (`/etc/cron.d/bandejao`, `/var/log/bandejao/ler_cardapio.log` e a tabela `alerta_leitura_cardapio`), a IA concluiu que o cron rodava normalmente e que o Leitor recusava os PDFs em duas etapas: "datas", enquanto o link da semana nova apontava para o PDF da semana anterior (até as 12h de 01/12), e "formato", com `linha de dieta desconhecida: 'COMPLEMENTO OVOLACTO VEGETARIANO'`. A segunda é desta issue: os PDFs dos cinco campi da semana de 30/11, baixados da página do RU às 12h50, falham nela.
+- Mudança: `_dieta` (`cardapio_pdf_parser.py`) compara a dieta sem espaços nem hífens. Na camada de texto lida pelo pdfplumber, o "OVOLACTO-VEGETARIANO" do PDF chega com espaço no lugar do hífen. Uma dieta desconhecida continua recusando o PDF.
+- TDD: testes antes da correção, falhando (3 falhas e 82 aprovados em `test_leitor_pdf.py` e `test_leitor_pdf_novembro.py`); depois da correção, 85 aprovados.
+- Fixtures: PDFs do Darcy Ribeiro e do Gama da semana de 30/11. Os cinco PDFs da semana foram lidos com a correção: sem avisos, com os dias de cada campus (Darcy e Planaltina com 7, Ceilândia com 6, Gama e Fazenda Água Limpa com 5) e as três dietas em cada refeição.
+- Validação local (SQLite, Python 3.14): `pytest apps/cardapio` com 630 aprovados; `ruff check` e `ruff format --check` sem achados. A suíte completa e o `testes-mysql` ficam com o CI.
+- Situação: aguardando revisão.
+
 ## Uso de Inteligência Artificial em Atividades Não Relacionadas Diretamente à Implementação
 
 Além dos usos de Inteligência Artificial registrados durante a implementação do software e nos Pull Requests, o projeto Bandejão UnB contou com o auxílio de ferramentas de IA em diferentes etapas do seu desenvolvimento, incluindo prototipação, identidade visual, documentação, arquitetura de software, planejamento e gerenciamento das sprints.
