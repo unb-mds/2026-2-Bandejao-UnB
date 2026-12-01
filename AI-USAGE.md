@@ -1319,6 +1319,16 @@ Cada entrada deve informar a tarefa/PR, a ferramenta utilizada, o apoio recebido
 - Revisão humana do recheck: [recheck de AlvaroBento12](COLE_AQUI_O_LINK_DO_RECHECK)
 - Situação: ajustes do recheck aplicados; aguardando nova revisão.
 
+## #313 — `npm audit` do frontend com o `cross-spawn` corrigido
+
+- Issue: [#313](https://github.com/unb-mds/2026-2-Bandejao-UnB/issues/313), achada no CI do [#312](https://github.com/unb-mds/2026-2-Bandejao-UnB/pull/312). PR: a preencher.
+- Ferramenta: Claude (Anthropic), em 01/12/2026. A mudança foi gerada pela IA (`npm audit fix`); os commits foram aplicados pelo autor do PR.
+- Diagnóstico: o `seguranca (front)` falhava no `npm audit --audit-level=high` por um alerta crítico publicado depois de 25/11 (GHSA-ghv9-86vm-4v8m) no `cross-spawn` 7.0.6, dependência de desenvolvimento do `eslint`, do `execa` e do `npm-run-all2`.
+- Mudança: só o `frontend/package-lock.json`, pelo `npm audit fix` sem `--force` (npm 11.19.0, Node 24.21.0). O `cross-spawn` foi para 7.1.2 e o `qs` para 6.17.1. Para isso, o `typed-rest-client`, do `@stryker-mutator/core`, voltou de 2.3.1 para 2.3.0, que aceita o `qs` corrigido. O npm também tirou o `"dev": true` de 35 binários opcionais de plataforma (`@rolldown/binding-*`, `lightningcss-*`, `fsevents` e outros), sem efeito prático: nenhum workflow instala com `--omit=dev`. O `package.json` não mudou.
+- Fora do escopo: os 7 alertas moderados que sobram (`glob`, `js-beautify`, `minimatch`, `editorconfig`), que só saem com `npm audit fix --force` e uma troca incompatível do `@vue/test-utils`.
+- Validação local: `npm audit --audit-level=high` com código 0; `npm ci`; `npm run lint:ci` sem achados; `npm run test:ci` com 1190/1190 testes em 46 arquivos (cobertura de linhas de 96,76%); `npm run build` aprovado. O semgrep do mesmo job fica com o CI.
+- Situação: aguardando revisão.
+
 ## Uso de Inteligência Artificial em Atividades Não Relacionadas Diretamente à Implementação
 
 Além dos usos de Inteligência Artificial registrados durante a implementação do software e nos Pull Requests, o projeto Bandejão UnB contou com o auxílio de ferramentas de IA em diferentes etapas do seu desenvolvimento, incluindo prototipação, identidade visual, documentação, arquitetura de software, planejamento e gerenciamento das sprints.
