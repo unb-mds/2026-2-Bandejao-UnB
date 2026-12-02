@@ -741,6 +741,22 @@ def test_linha_de_dieta_desconhecida_e_formato_invalido():
         leitor._dieta("PRATO PRINCIPAL VEGANO")
 
 
+def test_dieta_com_hifen_ou_espaco_entre_as_palavras_e_a_mesma():
+    # Desde a semana de 30/11/2026, o RU escreve "OVOLACTO-VEGETARIANO"; na
+    # camada de texto do PDF, o hífen às vezes vira espaço (#311).
+    for nome in (
+        "PRATO PRINCIPAL OVOLACTOVEGETARIANO",
+        "PRATO PRINCIPAL OVOLACTO-VEGETARIANO",
+        "COMPLEMENTO OVOLACTO VEGETARIANO",
+        "COMPLEMENTO OVOLACTO - VEGETARIANO",
+    ):
+        assert leitor._dieta(nome) == "ovolacto"
+    assert leitor._dieta("COMPLEMENTO VEGETARIANO-ESTRITO") == "vegetariano_estrito"
+    assert leitor._dieta("PRATO PRINCIPAL PADRÃO") == "padrao"
+    with pytest.raises(FormatoPDFInvalidoError, match="dieta desconhecida"):
+        leitor._dieta("PRATO PRINCIPAL OVOLACTO")
+
+
 # ------------------------------------- PDF real alterado: falhas que avisam
 
 

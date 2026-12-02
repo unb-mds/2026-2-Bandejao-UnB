@@ -240,3 +240,39 @@ def test_gama_23_11_e_lido_sem_avisos():
     refeicoes, avisos = _ler(GAMA_23_11)
     assert avisos == []
     assert _datas(refeicoes["almoco"])[0] == "2026-11-23"
+
+
+# Semana de 30/11/2026: o RU passou a escrever "OVOLACTO-VEGETARIANO", e o
+# leitor recusava os PDFs dos cinco campi (#311). Fixtures baixadas da página
+# do RU em 01/12/2026.
+DARCY_30_11 = PASTA / "Darcy-Ribeiro-Semana-03-30-11-a-06-12-1.pdf"
+GAMA_30_11 = PASTA / "Gama-Semana-03-30-11-a-06-12.pdf"
+
+
+def _dietas(refeicao):
+    return {c.nome: c.dieta for c in refeicao.categorias if c.dieta}
+
+
+def test_darcy_30_11_com_ovolacto_vegetariano_separado_e_lido():
+    refeicoes, avisos = _ler(DARCY_30_11)
+    assert avisos == []
+    assert set(refeicoes) == {"cafe", "almoco", "jantar"}
+    assert _datas(refeicoes["almoco"]) == [
+        "2026-11-30",
+        *(f"2026-12-0{dia}" for dia in range(1, 7)),
+    ]
+    assert _dietas(refeicoes["cafe"]) == {
+        "COMPLEMENTO PADRÃO": "padrao",
+        "COMPLEMENTO OVOLACTO VEGETARIANO": "ovolacto",
+        "COMPLEMENTO VEGETARIANO ESTRITO": "vegetariano_estrito",
+    }
+    assert _pratos(
+        refeicoes["cafe"], "COMPLEMENTO OVOLACTO VEGETARIANO", "2026-11-30"
+    ) == [("Queijo muçarela", [LEITE])]
+
+
+def test_gama_30_11_com_ovolacto_vegetariano_separado_e_lido():
+    refeicoes, avisos = _ler(GAMA_30_11)
+    assert avisos == []
+    for refeicao in refeicoes.values():
+        assert "ovolacto" in _dietas(refeicao).values()

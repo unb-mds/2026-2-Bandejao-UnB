@@ -630,12 +630,16 @@ def _dieta(nome_categoria):
     None quer dizer "comum a todas as dietas" (RF09). Por isso, uma linha de
     prato principal com dieta desconhecida ("PRATO PRINCIPAL VEGANO") recusa
     o PDF, em vez de aparecer para todo mundo no filtro.
+
+    A dieta é comparada sem espaços nem hífens: "OVOLACTOVEGETARIANO",
+    "OVOLACTO-VEGETARIANO" e "OVOLACTO VEGETARIANO" são a mesma (#311).
     """
     nome = normalizar(nome_categoria)
     if not nome.startswith(("prato principal", "complemento")):
         return None
+    junto = re.sub(r"[\s-]", "", nome)
     for chave, dieta in DIETAS.items():
-        if nome.endswith(chave):
+        if junto.endswith(re.sub(r"[\s-]", "", chave)):
             return dieta
     raise FormatoPDFInvalidoError(f"linha de dieta desconhecida: {nome_categoria!r}")
 
